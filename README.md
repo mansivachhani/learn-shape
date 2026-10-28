@@ -2,15 +2,9 @@
 
 A playful browser game to help kids learn **shapes** and **colors** through quick rounds, voice prompts, and instant feedback.
 
-## Preview
+## Live Demo
 
-### Start Screen
-
-![Start Screen](preview/start-screen.png)
-
-### Gameplay
-
-![Gameplay](preview/gameplay.png)
+- https://learn-shape.vercel.app/
 
 ## Features
 
@@ -38,10 +32,6 @@ From the project folder:
 python3 -m http.server 4173
 ```
 
-Live Demo:
-
-- https://learn-shape.vercel.app/
-
 ## Gameplay
 
 1. Click `Start Safari`.
@@ -53,8 +43,6 @@ Live Demo:
 
 - `index.html` - complete app (markup, styling, logic)
 - `README.md` - project documentation
-- `preview/start-screen.png` - screenshot of start screen
-- `preview/gameplay.png` - screenshot of gameplay
 
 ## Customization
 
