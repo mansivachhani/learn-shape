@@ -997,7 +997,8 @@
 
         <div class="start-wrap">
           <button id="beginBtn" class="btn btn-main btn-xl" type="button">Start Safari</button>
-          <span class="helper">Best on speaker volume for voice prompts.</span>
+          <button id="newSafariBtn" class="btn btn-alt btn-xl" type="button" hidden>Start Fresh</button>
+          <span id="startHelper" class="helper">Best on speaker volume for voice prompts.</span>
         </div>
       </div>
 
@@ -1113,6 +1114,8 @@
     const welcomeScreen = document.getElementById("welcomeScreen");
     const gameShell = document.getElementById("gameShell");
     const beginBtn = document.getElementById("beginBtn");
+    const newSafariBtn = document.getElementById("newSafariBtn");
+    const startHelper = document.getElementById("startHelper");
     const board = document.getElementById("board");
     const promptText = document.getElementById("promptText");
     const message = document.getElementById("message");
@@ -1133,6 +1136,7 @@
     const themeToggle = document.getElementById("themeToggle");
     const coachTip = document.getElementById("coachTip");
     const coachQueue = document.getElementById("coachQueue");
+    const SAVE_KEY = "shapeSafariProgress";
 
     const game = {
       knownShapes: new Set(),
@@ -1174,6 +1178,48 @@
       streakValue.textContent = String(game.streak);
       bestStreakValue.textContent = String(game.bestStreak);
       levelValue.textContent = String(game.level);
+    }
+
+    function saveProgress() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        knownShapes: [...game.knownShapes],
+        retryQueue: game.retryQueue,
+        masteryCelebrated: game.masteryCelebrated,
+        score: game.score,
+        streak: game.streak,
+        bestStreak: game.bestStreak,
+        level: game.level
+      }));
+    }
+
+    function getSavedProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (!saved || !Array.isArray(saved.knownShapes) || !Array.isArray(saved.retryQueue)) return null;
+        return saved;
+      } catch {
+        return null;
+      }
+    }
+
+    function refreshStartScreen() {
+      const saved = getSavedProgress();
+      const canResume = saved && (saved.score > 0 || saved.knownShapes.length > 0 || saved.retryQueue.length > 0);
+      beginBtn.textContent = canResume ? "Continue Safari" : "Start Safari";
+      newSafariBtn.hidden = !canResume;
+      startHelper.textContent = canResume
+        ? "Your shape mastery is saved on this device."
+        : "Best on speaker volume for voice prompts.";
+    }
+
+    function restoreProgress(saved) {
+      game.knownShapes = new Set(saved.knownShapes.filter((shape) => SHAPES.includes(shape)));
+      game.retryQueue = saved.retryQueue.filter((shape) => SHAPES.includes(shape));
+      game.masteryCelebrated = Boolean(saved.masteryCelebrated);
+      game.score = Number.isFinite(saved.score) ? saved.score : 0;
+      game.streak = Number.isFinite(saved.streak) ? saved.streak : 0;
+      game.bestStreak = Math.max(game.bestStreak, Number.isFinite(saved.bestStreak) ? saved.bestStreak : 0);
+      game.level = Number.isFinite(saved.level) && saved.level > 0 ? saved.level : 1;
     }
 
     function updateProgress() {
@@ -1436,28 +1482,36 @@
         message.className = "message good";
         speak("Amazing! Master of shapes.");
       }
+      saveProgress();
       game.active = false;
       hintBtn.disabled = true;
       nextBtn.hidden = false;
       if (isCorrect) nextBtn.classList.add("btn-jumpy");
     }
 
-    function startGame() {
+    function startGame({ resume = false } = {}) {
       welcomeScreen.hidden = true;
       gameShell.hidden = false;
-      game.knownShapes = new Set();
-      game.retryQueue = [];
-      game.masteryCelebrated = false;
-      game.score = 0;
-      game.streak = 0;
-      game.level = 1;
+      const saved = resume ? getSavedProgress() : null;
+      if (saved) {
+        restoreProgress(saved);
+      } else {
+        game.knownShapes = new Set();
+        game.retryQueue = [];
+        game.masteryCelebrated = false;
+        game.score = 0;
+        game.streak = 0;
+        game.level = 1;
+        localStorage.removeItem(SAVE_KEY);
+      }
       updateScoreboard();
       updateProgress();
       newRound();
     }
 
-    beginBtn.addEventListener("click", startGame);
-    startBtn.addEventListener("click", startGame);
+    beginBtn.addEventListener("click", () => startGame({ resume: Boolean(getSavedProgress()) }));
+    newSafariBtn.addEventListener("click", () => startGame());
+    startBtn.addEventListener("click", () => startGame());
 
     nextBtn.addEventListener("click", newRound);
 
@@ -1490,7 +1544,20 @@
     } else {
       updateScoreboard();
       updateProgress();
+      refreshStartScreen();
     }
+
+    window.render_game_to_text = () => JSON.stringify({
+      screen: gameShell.hidden ? "welcome" : "game",
+      target: game.target ? `${game.target.color.name} ${game.target.shape}` : null,
+      score: game.score,
+      streak: game.streak,
+      knownShapes: [...game.knownShapes],
+      retryQueue: game.retryQueue,
+      active: game.active,
+      answered: game.answered
+    });
+    window.advanceTime = () => {};
   </script>
 </body>
 </html>
