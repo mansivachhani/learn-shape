@@ -14,6 +14,11 @@ A playful browser game to help kids learn **shapes** and **colors** through quic
 - Mini shape tiles with green checkmarks for learned shapes
 - Mastery celebration when all shapes are learned
 - Correct/wrong feedback with animations and confetti on every guess
+- Adaptive practice queue that brings missed shapes back for review
+- Learning Coach with shape facts and practice guidance
+- Optional hints that highlight the correct answer and adjust scoring
+- Saved safari progress with `Continue Safari` and `Start Fresh` options
+- Restored score, streak, best streak, and level across sessions
 - Speech synthesis prompt playback with `Hear` button
 - Dark mode toggle with saved theme preference
 - Responsive UI for desktop and mobile
@@ -40,9 +45,11 @@ python3 -m http.server 4173
 
 1. Click `Start Safari`.
 2. Listen to or read the clue.
-3. Tap the matching color + shape card.
-4. Watch the matching shape receive a green checkmark.
-5. Continue until all nine shapes are mastered.
+3. Use `Hear` or `Use Hint` when needed.
+4. Tap the matching color + shape card.
+5. Watch the matching shape receive a green checkmark.
+6. Missed shapes return in future rounds for extra practice.
+7. Continue until all nine shapes are mastered.
 
 ## Shapes
 
@@ -70,8 +77,10 @@ You can update these in `index.html`:
 
 - `SHAPES` array to add/remove shape types
 - `COLORS` array to change color palette
+- `SHAPE_FACTS` to update Learning Coach content
 - scoring/level logic in `onTileClick()` and `newRound()`
 - speech rate/pitch in `speak()`
+- saved progress behavior through `SAVE_KEY` and `localStorage`
 
 ## Notes
 
