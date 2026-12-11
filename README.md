@@ -65,6 +65,15 @@ The game currently covers nine unique shapes:
 - Hexagon
 - Pentagon
 
+## Progress & Learning Support
+
+- `Shapes Known` tracks unique shapes answered correctly, independent of color.
+- Each mastered shape receives a green checkmark in the progress card.
+- Missed shapes are added to a retry queue and return in later rounds.
+- The Learning Coach shows shape facts and identifies the current practice focus.
+- Progress is saved locally in the browser so families can continue later.
+- `Start Fresh` clears the saved safari and begins a new learning journey.
+
 ## Project Structure
 
 - `index.html` - complete app (markup, styling, logic)
